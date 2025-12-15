@@ -1,0 +1,22 @@
+# Dockerfile - minimal image that installs exiftool and runs the bot
+FROM python:3.11-slim
+
+# Install exiftool (Debian package)
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends libimage-exiftool-perl && \
+    rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+
+# Copy requirements and install
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+# Copy code
+COPY . /app
+
+# Create data dir for DB persistence
+VOLUME ["/data"]
+ENV DB_FILE=/data/photo_verification.db
+
+CMD ["python", "bot.py"]
